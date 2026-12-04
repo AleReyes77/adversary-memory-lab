@@ -11,6 +11,10 @@ updates:
       # Type definitions follow the supported Node.js line (22/24), not the newest one.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # The build stays on TypeScript 6 until the 7.x package is cleared: an antivirus flagged the
+      # typescript-7.0.2 tarball on the maintainer's machine. Revisit before removing this rule.
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
   - package-ecosystem: github-actions
     directory: /
     schedule:
