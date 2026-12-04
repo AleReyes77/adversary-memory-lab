@@ -1,0 +1,6 @@
+name: Adversary Memory Lab CodeQL config
+
+# Tests write temporary files, spawn the test command of `run` and load example plugins on purpose.
+paths-ignore:
+  - packages/*/test
+  - examples
