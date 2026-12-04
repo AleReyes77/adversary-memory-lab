@@ -1,0 +1,30 @@
+name: Bug report
+description: Something does not work as documented, a result is judged wrong, or a claim gets the wrong verdict.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problem? Do not use this form — report it privately: https://github.com/AleReyes77/adversary-memory-lab/security/advisories/new
+        Do not paste real lab records: they describe where your defenses fail and under which conditions.
+        Reduce the problem to a small fictional lab.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected and what the report said instead.
+    validations:
+      required: true
+  - type: textarea
+    id: lab
+    attributes:
+      label: Minimal lab
+      description: The smallest fictional lab (YAML) that shows the problem.
+      render: yaml
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `adversary-memory --version` and `node --version`.
+    validations:
+      required: true

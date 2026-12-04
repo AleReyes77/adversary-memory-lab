@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a new validity rule, a record field, an importer or an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Which reuse mistake should Adversary Memory Lab catch?
+      description: Describe a situation where a past security result was reused outside the conditions it was demonstrated in (no private data).
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to implement it?
+      options:
+        - "Yes, I can open a pull request (I will sign the CLA)"
+        - "No, just proposing"

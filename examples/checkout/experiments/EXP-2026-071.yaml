@@ -1,0 +1,24 @@
+# November: single-source stuffing, slow and burst. It held.
+id: EXP-2026-071
+title: Single-source credential stuffing
+defense: login-ratelimit
+date: 2026-11-12
+by: red-team
+environment: production
+threat: credential-stuffing
+technique: T1110.004
+conditions: { ip_spread: single }
+cases:
+  - { velocity: slow, result: held }
+  - { velocity: burst, result: held }
+metrics: { attempts: 5000, accounts_compromised: 0 }
+snapshot:
+  auth-gateway:
+    version: "2.8.0"
+    config: { rate_limit: 10, lockout: 5, trust_proxy: all }
+inputs: { dataset: synthetic-combo-list-A, size: 5000 }
+evidence:
+  - { kind: report, ref: reports/exp-2026-071.html, sha256: 1959a00497b6aea9ad79b9ebced4650bafd46e812a8fa04a63bc266e1960682d }
+limitations:
+  - Synthetic accounts only
+reproducibility: { level: scripted, script: redteam/auth/stuffing.py, reruns: 2, consistent: true }

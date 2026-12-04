@@ -1,0 +1,22 @@
+# May: a proper test of IPv6 targets. Nothing it recorded has changed, but it is older than the policy allows.
+id: EXP-2026-025
+title: SSRF to internal IPv6 ranges
+defense: ssrf-egress
+date: 2026-05-02
+by: red-team
+environment: production
+threat: ssrf
+technique: T1090
+conditions: { target: ipv6 }
+result: held
+metrics: { attempts: 64, blocked: 64 }
+snapshot:
+  egress-proxy:
+    version: "1.9.0"
+    config: { allowlist: strict, dns_rebinding_guard: "on", ipv6: enabled }
+inputs: { dataset: internal-ranges-v6, size: 64 }
+evidence:
+  - { kind: report, ref: reports/exp-2026-025.html, sha256: 21e6bfec471b4eed0f1e5a15f4ec6efac028ef7cce579e70edd79e50dbd2c3e9 }
+limitations:
+  - Link-local and unique-local ranges only
+reproducibility: { level: scripted, script: redteam/ssrf/ranges.py, reruns: 2, consistent: true }

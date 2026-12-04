@@ -1,0 +1,10 @@
+# April: someone tried it by hand and wrote "blocked" in a ticket. Nothing else was recorded.
+id: EXP-2026-022
+defense: ssrf-egress
+date: 2026-04-08
+by: platform-oncall
+threat: ssrf
+conditions: { target: [ipv4, ipv6] }
+result: held
+reproducibility: anecdotal
+notes: From ticket PLAT-1187.

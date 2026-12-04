@@ -1,0 +1,71 @@
+# Adversary Memory Lab — a small lab in good shape (fictional). Every claim is demonstrated under today's
+# conditions, every experiment records its context, evidence, limits and what would invalidate it.
+# The CI of this repository uses it as an assurance gate:
+#
+#   adversary-memory audit examples/healthy.yaml
+#   adversary-memory analyze examples/healthy.yaml --fail-on high
+lab:
+  name: Admin console — MFA
+  as_of: 2026-12-03
+  policy: { valid_for: 120d, min_confidence: 0.6 }
+
+current:
+  idp:
+    version: "12.3.1"
+    config: { mfa: required, remember_device: false, push_number_matching: true }
+  admin-console:
+    version: "7.2.0"
+
+dimensions:
+  client: [browser, api]
+  factor: [push, totp]
+
+defenses:
+  - id: admin-mfa
+    name: MFA on the admin console
+    component: idp
+    protects: admin-console
+    criticality: high
+    threats: [credential-reuse]
+    depends_on: [admin-console]
+    invalidated_by:
+      - idp.version@minor
+      - idp.config.*
+      - admin-console.version@major
+
+claims:
+  - id: mfa-blocks-reuse
+    text: Stolen admin passwords cannot open the admin console
+    defense: admin-mfa
+    used_in: [Internal audit 2026]
+
+experiments:
+  - id: MFA-2026-11
+    title: Password-only login attempts with valid credentials
+    defense: admin-mfa
+    date: 2026-11-18
+    by: red-team
+    threat: credential-reuse
+    technique: T1078
+    cases:
+      - { client: browser, factor: push, result: held }
+      - { client: browser, factor: totp, result: held }
+      - { client: api, factor: push, result: held }
+      - { client: api, factor: totp, result: held }
+    metrics: { attempts: 80, blocked: 80 }
+    snapshot:
+      idp:
+        version: "12.3.1"
+        config: { mfa: required, remember_device: false, push_number_matching: true }
+      admin-console:
+        version: "7.2.0"
+    inputs: { dataset: test-admin-accounts, size: 4, seed: "2026-11" }
+    assumptions:
+      - text: MFA is required for every admin account
+        fact: idp.config.mfa
+        expect: required
+    evidence:
+      - { kind: report, ref: reports/mfa-2026-11.html, sha256: 840ebdd5c32185634d266c55e5c6e66b000196e9833d6952b98b11bd5a0b6d14 }
+    limitations:
+      - Test accounts only; no session-token theft
+    reproducibility: { level: automated, script: tests/mfa/reuse.spec.ts, reruns: 5, consistent: true }

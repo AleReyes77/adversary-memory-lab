@@ -1,0 +1,173 @@
+# Adversary Memory Lab — laboratorio de ejemplo en español, en un solo archivo (empresa y sistemas ficticios).
+#
+#   adversary-memory analyze examples/edr-laboratorio.yaml --lang es
+#
+# Muestra lo que el laboratorio aprende: una regresión entre versiones del EDR, un hecho de configuración del que
+# dependen las detecciones y que nadie declaró como invalidante, y una conclusión que sí está respaldada.
+laboratorio:
+  nombre: Laboratorio de detección — estaciones de trabajo
+  al: 2026-12-03
+  politica:
+    vigencia: 6m
+    confianza_minima: 0.5
+
+entornos:
+  - id: produccion
+    nombre: Producción
+    actual: true
+    hechos:
+      edr:
+        version: "8.4.2"
+        config: { modo: bloqueo, consulta_nube: activa, proteccion_lsass: activa }
+      windows:
+        build: "26100"
+
+dimensiones:
+  variante:
+    nombre: Variante de la técnica
+    valores: [herramienta-firmada, volcado-nativo, lectura-directa]
+  privilegio:
+    valores: [admin, system]
+
+defensas:
+  - id: edr-credenciales
+    nombre: EDR — detección de volcado de credenciales
+    componente: edr
+    protege: credenciales de dominio
+    criticidad: critica
+    amenazas: [volcado-de-credenciales]
+    depende_de: [windows]
+    invalida_si:
+      - edr.version@menor
+      - edr.config.modo
+      - edr.config.proteccion_lsass
+    responsable: soc
+
+conclusiones:
+  - id: edr-detecta-todo
+    texto: El EDR detecta el volcado de credenciales en todas las estaciones
+    defensa: edr-credenciales
+    usada_en: [Auditoría ISO 27001]
+  - id: edr-herramienta-firmada
+    texto: El EDR detecta los volcados hechos con herramientas firmadas
+    defensa: edr-credenciales
+    alcance: { variante: herramienta-firmada }
+
+experimentos:
+  - id: E-00
+    defensa: edr-credenciales
+    fecha: 2026-05-01
+    por: consultor-externo
+    amenaza: volcado-de-credenciales
+    condiciones: { variante: herramienta-firmada, privilegio: admin }
+    resultado: resistio
+    reproducibilidad: anecdotica
+    notas: Comentado en una reunión; no hay informe.
+
+  - id: E-01
+    titulo: Volcado con la consulta a la nube desactivada
+    defensa: edr-credenciales
+    fecha: 2026-08-10
+    por: equipo-purpura
+    amenaza: volcado-de-credenciales
+    tecnica: T1003.001
+    condiciones: { privilegio: admin }
+    casos:
+      - { variante: herramienta-firmada, resultado: fallo }
+      - { variante: volcado-nativo, resultado: fallo }
+    metricas: { intentos: 20, detectados: 3 }
+    contexto:
+      edr: { version: "8.3.0", config: { modo: bloqueo, consulta_nube: inactiva, proteccion_lsass: activa } }
+      windows: { build: "22631" }
+    entradas: { conjunto: casos-purpura-v2, cantidad: 20 }
+    evidencia:
+      - { tipo: informe, ref: informes/e-01.html, sha256: e913502c57bb10284f1d5b01a7babd8d0b2e33960d2791e0dd80695802b959e1 }
+    limitaciones: [Una sola estación de prueba]
+    reproducibilidad: { nivel: script, script: purpura/lsass.ps1, repeticiones: 2, consistente: true }
+
+  - id: E-02
+    titulo: Volcado con la versión 8.4.0
+    defensa: edr-credenciales
+    fecha: 2026-09-02
+    por: equipo-purpura
+    amenaza: volcado-de-credenciales
+    tecnica: T1003.001
+    condiciones: { privilegio: admin }
+    casos:
+      - { variante: herramienta-firmada, resultado: resistio }
+      - { variante: volcado-nativo, resultado: resistio }
+      - { variante: lectura-directa, resultado: resistio }
+    metricas: { intentos: 30, detectados: 30 }
+    contexto:
+      edr: { version: "8.4.0", config: { modo: bloqueo, consulta_nube: activa, proteccion_lsass: activa } }
+      windows: { build: "26100" }
+    entradas: { conjunto: casos-purpura-v2, cantidad: 30 }
+    evidencia:
+      - { tipo: informe, ref: informes/e-02.html, sha256: 272e428141df6c8fa20aa0cead83d0f0bed5f69c2bd49c51482d4bfd44f46335 }
+    limitaciones: [Una sola estación de prueba]
+    reproducibilidad: { nivel: script, script: purpura/lsass.ps1, repeticiones: 3, consistente: true }
+
+  - id: E-03
+    titulo: Volcado como SYSTEM durante el corte de la consulta a la nube
+    defensa: edr-credenciales
+    fecha: 2026-10-15
+    por: equipo-purpura
+    amenaza: volcado-de-credenciales
+    tecnica: T1003.001
+    condiciones: { privilegio: system }
+    casos:
+      - { variante: herramienta-firmada, resultado: fallo }
+      - { variante: volcado-nativo, resultado: fallo }
+    metricas: { intentos: 20, detectados: 0 }
+    contexto:
+      edr: { version: "8.4.2", config: { modo: bloqueo, consulta_nube: inactiva, proteccion_lsass: activa } }
+      windows: { build: "26100" }
+    entradas: { conjunto: casos-purpura-v2, cantidad: 20 }
+    evidencia:
+      - { tipo: informe, ref: informes/e-03.html, sha256: ad098c0c9517f08a14dd222d820a6593a5ecb0dc8160689d5a7e392e8af1d9a7 }
+    limitaciones: [Una sola estación de prueba]
+    reproducibilidad: { nivel: script, script: purpura/lsass.ps1, repeticiones: 2, consistente: true }
+
+  - id: E-04
+    titulo: Volcado como SYSTEM con la consulta a la nube restablecida
+    defensa: edr-credenciales
+    fecha: 2026-11-20
+    por: equipo-purpura
+    amenaza: volcado-de-credenciales
+    tecnica: T1003.001
+    condiciones: { privilegio: system }
+    casos:
+      - { variante: herramienta-firmada, resultado: resistio }
+      - { variante: volcado-nativo, resultado: resistio }
+    metricas: { intentos: 20, detectados: 20 }
+    contexto:
+      edr: { version: "8.4.2", config: { modo: bloqueo, consulta_nube: activa, proteccion_lsass: activa } }
+      windows: { build: "26100" }
+    entradas: { conjunto: casos-purpura-v2, cantidad: 20 }
+    evidencia:
+      - { tipo: informe, ref: informes/e-04.html, sha256: 64cb4eaccaafb27857e7ad6b67b49e81486d638cc032f5069a86e7281e0b52af }
+    limitaciones: [Una sola estación de prueba]
+    reproducibilidad: { nivel: script, script: purpura/lsass.ps1, repeticiones: 2, consistente: true }
+
+  - id: E-05
+    titulo: Lectura directa de memoria con la versión 8.4.2
+    defensa: edr-credenciales
+    fecha: 2026-11-28
+    por: equipo-purpura
+    amenaza: volcado-de-credenciales
+    tecnica: T1003.001
+    condiciones: { variante: lectura-directa, privilegio: admin }
+    resultado: fallo
+    metricas: { intentos: 10, detectados: 2 }
+    contexto:
+      edr: { version: "8.4.2", config: { modo: bloqueo, consulta_nube: activa, proteccion_lsass: activa } }
+      windows: { build: "26100" }
+    entradas: { conjunto: casos-purpura-v2, cantidad: 10 }
+    supuestos:
+      - texto: La protección de LSASS está activa
+        hecho: edr.config.proteccion_lsass
+        espera: activa
+    evidencia:
+      - { tipo: informe, ref: informes/e-05.html, sha256: 231a07ac0c5d2e4912a8ce6fc867d6d244ba6b4a7f21ab861fb0c006e4902f26 }
+    limitaciones: [Una sola estación de prueba]
+    reproducibilidad: { nivel: script, script: purpura/lsass.ps1, repeticiones: 3, consistente: true }

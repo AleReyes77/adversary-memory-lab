@@ -1,0 +1,22 @@
+# One week later, same recorded conditions and context, different result.
+id: EXP-2026-072
+title: Single-source burst stuffing with a larger list
+defense: login-ratelimit
+date: 2026-11-19
+by: red-team
+environment: production
+threat: credential-stuffing
+technique: T1110.004
+conditions: { velocity: burst, ip_spread: single }
+result: failed
+metrics: { attempts: 50000, accounts_compromised: 3 }
+snapshot:
+  auth-gateway:
+    version: "2.8.0"
+    config: { rate_limit: 10, lockout: 5, trust_proxy: all }
+inputs: { dataset: synthetic-combo-list-B, size: 50000 }
+evidence:
+  - { kind: report, ref: reports/exp-2026-072.html, sha256: 0dcccdb5a3c7307b1982e1cbfebed517c45226daba42c04e8c1c5b49014ec729 }
+limitations:
+  - Synthetic accounts only
+reproducibility: { level: scripted, script: redteam/auth/stuffing.py, reruns: 1 }

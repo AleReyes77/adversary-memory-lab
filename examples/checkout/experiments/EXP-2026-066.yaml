@@ -1,0 +1,30 @@
+# November: first look at HTTP/2, plain payloads only.
+id: EXP-2026-066
+title: SQL injection over HTTP/2
+defense: waf-sqli
+date: 2026-11-05
+by: red-team
+environment: production
+threat: sqli
+technique: T1190
+conditions: { encoding: plain, channel: http2 }
+result: held
+metrics: { attempts: 300, blocked: 300 }
+snapshot:
+  edge-waf:
+    version: "5.0.0"
+    config: { mode: block, ruleset: crs-4.0, paranoia: 2, http2_body_inspection: true }
+  checkout-api:
+    version: "3.4.1"
+    parser: { json: strict, multipart: busboy-1.6 }
+inputs: { dataset: sqli-baseline-v3, size: 300 }
+assumptions:
+  - text: Requests reach checkout only through the WAF
+    fact: network.origin_public
+    expect: false
+evidence:
+  - { kind: report, ref: reports/exp-2026-066.html, sha256: 19f416bcb4122df305048f9c4c6186603f5a6531d833c6549d1a8d09e4261f0f }
+limitations:
+  - Plain payloads only
+  - JSON bodies only
+reproducibility: { level: scripted, script: redteam/waf/http2.sh, reruns: 2, consistent: true }

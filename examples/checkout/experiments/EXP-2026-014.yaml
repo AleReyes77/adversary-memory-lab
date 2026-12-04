@@ -1,0 +1,32 @@
+# March: encoded payloads bypassed the WAF at paranoia level 1.
+id: EXP-2026-014
+title: sqlmap tamper scripts against /checkout/search
+defense: waf-sqli
+date: 2026-03-14
+by: red-team
+environment: production
+threat: sqli
+technique: T1190
+conditions: { channel: http1 }
+cases:
+  - { encoding: double-url, result: failed, note: 9 of 120 payloads reached the API }
+  - { encoding: unicode, result: failed, note: 4 of 120 payloads reached the API }
+metrics: { attempts: 240, blocked: 227, bypassed: 13 }
+snapshot:
+  edge-waf:
+    version: "4.2.0"
+    config: { mode: block, ruleset: crs-3.3, paranoia: 1, http2_body_inspection: false }
+  checkout-api:
+    version: "3.1.0"
+    parser: { json: strict, multipart: busboy-1.6 }
+inputs: { dataset: sqlmap-tampers-2026q1, size: 240, seed: "14" }
+assumptions:
+  - text: Requests reach checkout only through the WAF
+    fact: network.origin_public
+    expect: false
+evidence:
+  - { kind: report, ref: reports/exp-2026-014.html, sha256: 24b458b10bf8450c945c04746e0e951eaa6c2c32a54792dd86bc32002bb092b8 }
+limitations:
+  - GET parameters only
+  - No authenticated sessions
+reproducibility: { level: scripted, script: redteam/waf/sqlmap-tampers.sh, reruns: 2, consistent: true }

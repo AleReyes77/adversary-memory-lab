@@ -1,0 +1,47 @@
+{
+  "name": "adversary-memory-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adversary Memory Lab — remembers the exact conditions under which a security defense held or failed, and stops teams from reusing a result outside them.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Alejandro Reyes",
+  "homepage": "https://github.com/AleReyes77/adversary-memory-lab#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AleReyes77/adversary-memory-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AleReyes77/adversary-memory-lab/issues"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/cli"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "tsc -b packages/cli",
+    "clean": "node scripts/clean.mjs",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "node --test --disable-warning=ExperimentalWarning \"packages/*/test/*.test.ts\"",
+    "check": "npm run build && npm run typecheck && npm test && npm run scan:secrets && npm run scan:open-core",
+    "demo": "node packages/cli/dist/main.js analyze examples/checkout",
+    "demo:es": "node packages/cli/dist/main.js analyze examples/edr-laboratorio.yaml --lang es",
+    "demo:html": "node packages/cli/dist/main.js analyze examples/checkout --out adversary-memory-report.html",
+    "demo:map": "node packages/cli/dist/main.js map examples/checkout",
+    "demo:audit": "node packages/cli/dist/main.js audit examples/checkout",
+    "demo:reuse": "node packages/cli/dist/main.js reuse examples/checkout EXP-2026-014",
+    "demo:impact": "node packages/cli/dist/main.js impact examples/checkout --set edge-waf.version=5.0.0",
+    "demo:lessons": "node packages/cli/dist/main.js lessons examples/checkout",
+    "demo:next": "node packages/cli/dist/main.js next examples/checkout",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "scan:open-core": "node scripts/check-open-core.mjs",
+    "evidence": "node scripts/make-evidence.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.3"
+  }
+}

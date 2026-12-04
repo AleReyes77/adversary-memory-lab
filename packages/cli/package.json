@@ -1,0 +1,27 @@
+{
+  "name": "@adversary-memory/cli",
+  "version": "0.1.0",
+  "description": "adversary-memory command line: record experiments with their full context, check whether a past result can be reused, see what a change invalidates and plan the next experiments.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Alejandro Reyes",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "bin": {
+    "adversary-memory": "./dist/main.js",
+    "aml": "./dist/main.js"
+  },
+  "dependencies": { "@adversary-memory/core": "0.1.0" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AleReyes77/adversary-memory-lab.git",
+    "directory": "packages/cli"
+  }
+}

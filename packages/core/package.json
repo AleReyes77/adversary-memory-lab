@@ -1,0 +1,24 @@
+{
+  "name": "@adversary-memory/core",
+  "version": "0.1.0",
+  "description": "Adversary Memory Lab engine: judges every security experiment against the present, maps where each defense held, failed or was never tested, audits the claims built on them and learns how defenses fail. Zero dependencies, runs in Node and the browser.",
+  "license": "AGPL-3.0-or-later",
+  "author": "Alejandro Reyes",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AleReyes77/adversary-memory-lab.git",
+    "directory": "packages/core"
+  }
+}

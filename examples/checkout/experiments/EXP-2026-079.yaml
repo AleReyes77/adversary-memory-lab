@@ -1,0 +1,22 @@
+# November: DNS rebinding was blocked — while IPv6 was disabled for maintenance. It is enabled again.
+id: EXP-2026-079
+title: SSRF through DNS rebinding
+defense: ssrf-egress
+date: 2026-11-25
+by: red-team
+environment: production
+threat: ssrf
+technique: T1090
+conditions: { target: dns-rebind }
+result: held
+metrics: { attempts: 40, blocked: 40 }
+snapshot:
+  egress-proxy:
+    version: "1.9.0"
+    config: { allowlist: strict, dns_rebinding_guard: "on", ipv6: disabled }
+inputs: { dataset: rebind-domains, size: 40 }
+evidence:
+  - { kind: report, ref: reports/exp-2026-079.html, sha256: 4b73806cf362f869d03a8556aed11e7f8373e40ed04f888015487afbee6663ef }
+limitations:
+  - Rebinding to IPv4 addresses only
+reproducibility: { level: scripted, script: redteam/ssrf/rebind.py, reruns: 2, consistent: true }

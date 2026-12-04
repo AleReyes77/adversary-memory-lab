@@ -1,0 +1,42 @@
+# Example GitHub Actions workflow for a repository that keeps its adversary memory in security/lab/.
+# Copy it to .github/workflows/adversary-memory.yml and adjust the paths.
+#
+# Every pull request that touches the lab (a new experiment, a changed environment fact, a new claim):
+#   1. fails if a claim is no longer demonstrated under the conditions it speaks about;
+#   2. uploads the findings to code scanning (SARIF), next to the record files;
+#   3. writes the report as a job summary.
+name: Adversary memory
+
+on:
+  pull_request:
+    paths: ['security/lab/**']
+  schedule:
+    - cron: '0 6 * * 1' # results expire with time: check every week even without changes
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Adversary Memory Lab
+        run: |
+          git clone --depth 1 https://github.com/AleReyes77/adversary-memory-lab.git "$RUNNER_TEMP/aml"
+          cd "$RUNNER_TEMP/aml" && npm ci && npm run build
+      - name: Report
+        run: node "$RUNNER_TEMP/aml/packages/cli/dist/main.js" analyze security/lab --format md >> "$GITHUB_STEP_SUMMARY"
+      - name: Findings to code scanning
+        run: node "$RUNNER_TEMP/aml/packages/cli/dist/main.js" analyze security/lab --format sarif --out adversary-memory.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: adversary-memory.sarif
+      - name: Every claim is demonstrated today
+        run: node "$RUNNER_TEMP/aml/packages/cli/dist/main.js" audit security/lab

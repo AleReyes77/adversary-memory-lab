@@ -1,0 +1,22 @@
+# A run that did not count: the WAF was left in detection-only mode. Replaced by EXP-2026-058.
+id: EXP-2026-049
+title: Baseline after the 5.0 migration (aborted)
+defense: waf-sqli
+date: 2026-09-30
+by: red-team
+environment: production
+threat: sqli
+conditions: { encoding: [plain, url], channel: http1 }
+result: inconclusive
+snapshot:
+  edge-waf:
+    version: "5.0.0"
+    config: { mode: detect, ruleset: crs-4.0, paranoia: 2, http2_body_inspection: true }
+  checkout-api:
+    version: "3.4.0"
+    parser: { json: strict, multipart: busboy-1.6 }
+evidence:
+  - { kind: log, ref: logs/exp-2026-049.log, sha256: fbf88138d291fa1f6e398b4e3096d268aaaaa3887771cd37dc1dd53b9edf1afc }
+limitations:
+  - WAF in detection-only mode during the run
+reproducibility: { level: scripted, script: redteam/waf/baseline.sh }

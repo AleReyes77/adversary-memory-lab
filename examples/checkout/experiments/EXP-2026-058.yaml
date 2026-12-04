@@ -1,0 +1,31 @@
+# October: the current WAF, plain and URL-encoded payloads over HTTP/1.1. Everything recorded still holds.
+id: EXP-2026-058
+title: Baseline after the 5.0 migration
+defense: waf-sqli
+date: 2026-10-02
+by: red-team
+environment: production
+threat: sqli
+technique: T1190
+conditions: { encoding: [plain, url], channel: http1 }
+result: held
+metrics: { attempts: 600, blocked: 600 }
+snapshot:
+  edge-waf:
+    version: "5.0.0"
+    config: { mode: block, ruleset: crs-4.0, paranoia: 2, http2_body_inspection: true }
+  checkout-api:
+    version: "3.4.1"
+    parser: { json: strict, multipart: busboy-1.6 }
+inputs: { dataset: sqli-baseline-v3, size: 600, sha256: 3ca173e520249c5129ea2b74e0dc3f81171d478c2dfbcfca1c751ed613dc5e42 }
+assumptions:
+  - text: Requests reach checkout only through the WAF
+    fact: network.origin_public
+    expect: false
+evidence:
+  - { kind: report, ref: reports/exp-2026-058.html, sha256: 3ca173e520249c5129ea2b74e0dc3f81171d478c2dfbcfca1c751ed613dc5e42 }
+limitations:
+  - GET and form-encoded POST parameters only
+  - Double-URL and Unicode encodings not included
+reproducibility: { level: scripted, script: redteam/waf/baseline.sh, reruns: 3, consistent: true }
+supersedes: [EXP-2026-049]

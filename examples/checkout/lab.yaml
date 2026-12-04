@@ -1,0 +1,131 @@
+# Adversary Memory Lab — example lab (fictional company, fictional systems).
+# The memory is this folder: this file describes the present, the conditions that matter, the defenses and the
+# claims people reuse; every experiment lives in its own file under experiments/.
+#
+#   adversary-memory analyze examples/checkout
+lab:
+  name: Checkout platform — adversary memory
+  description: What the red team has learned about the defenses in front of checkout.
+  as_of: 2026-12-03          # fixed so the example reads the same every day; remove it to judge against today
+  policy:
+    valid_for: 180d
+    min_confidence: 0.5
+
+# ── The present ─────────────────────────────────────────────────────────────────────────────────────────────
+environments:
+  - id: production
+    name: Production
+    current: true
+    facts:
+      edge-waf:
+        version: "5.0.0"
+        config: { mode: block, ruleset: crs-4.0, paranoia: 2, http2_body_inspection: true }
+      checkout-api:
+        version: "3.4.1"
+        parser: { json: strict, multipart: busboy-1.6 }
+      auth-gateway:
+        version: "2.8.0"
+        config: { rate_limit: 10, lockout: 5, trust_proxy: all }
+      egress-proxy:
+        version: "1.9.0"
+        config: { allowlist: strict, dns_rebinding_guard: "on", ipv6: enabled }
+      network: { origin_public: false }
+
+  - id: staging
+    name: Staging
+    facts:
+      edge-waf:
+        version: "5.1.0-rc.1"
+        config: { mode: block, ruleset: crs-4.1, paranoia: 2, http2_body_inspection: true }
+      checkout-api:
+        version: "3.5.0-beta.2"
+        parser: { json: strict, multipart: busboy-1.6 }
+      auth-gateway:
+        version: "2.8.0"
+        config: { rate_limit: 10, lockout: 5, trust_proxy: cdn-only }
+      egress-proxy:
+        version: "1.9.0"
+        config: { allowlist: strict, dns_rebinding_guard: "on", ipv6: enabled }
+      network: { origin_public: true }
+
+# ── Conditions that change how a defense behaves ────────────────────────────────────────────────────────────
+dimensions:
+  - id: encoding
+    name: Payload encoding
+    values: [plain, url, double-url, unicode]
+  - id: channel
+    name: Protocol
+    values: [http1, http2]
+  - id: velocity
+    name: Attempt rate
+    values: [slow, burst]
+  - id: ip_spread
+    name: Source addresses
+    values: [single, distributed]
+  - id: target
+    name: Internal target
+    values: [ipv4, ipv6, dns-rebind]
+
+# ── Defenses ────────────────────────────────────────────────────────────────────────────────────────────────
+defenses:
+  - id: waf-sqli
+    name: Edge WAF — SQL injection rules
+    component: edge-waf
+    protects: checkout-api
+    criticality: critical
+    threats: [sqli]
+    dimensions: [encoding, channel]
+    depends_on: [checkout-api]
+    invalidated_by:
+      - edge-waf.version@minor
+      - edge-waf.config.ruleset
+      - { fact: edge-waf.config.paranoia, when: decrease, reason: a lower paranoia level disables rules }
+      - edge-waf.config.mode
+    owner: appsec
+
+  - id: login-ratelimit
+    name: Login rate limiting
+    component: auth-gateway
+    protects: customer accounts
+    criticality: high
+    threats: [credential-stuffing]
+    dimensions: [velocity, ip_spread]
+    invalidated_by:
+      - auth-gateway.version@minor
+      - auth-gateway.config.rate_limit@increase
+      - auth-gateway.config.lockout@increase
+    owner: identity
+
+  - id: ssrf-egress
+    name: Egress proxy — SSRF filter
+    component: egress-proxy
+    protects: internal services
+    criticality: high
+    threats: [ssrf]
+    dimensions: [target]
+    owner: platform
+    # No invalidated_by on purpose: every change will show as drift of unknown effect.
+
+# ── Claims people reuse ─────────────────────────────────────────────────────────────────────────────────────
+# A dimension a claim does not restrict means EVERY value of it.
+claims:
+  - id: waf-blocks-sqli
+    text: The WAF blocks SQL injection against checkout
+    defense: waf-sqli
+    used_in: [PCI DSS 2026 assessment, Q4 board security update]
+    owner: appsec
+
+  - id: waf-sqli-http1
+    text: The WAF blocks plain and URL-encoded SQL injection over HTTP/1.1
+    defense: waf-sqli
+    scope: { encoding: [plain, url], channel: http1 }
+    used_in: [Release 3.4 sign-off]
+
+  - id: login-stops-stuffing
+    text: Login rate limiting stops credential stuffing
+    defense: login-ratelimit
+    used_in: [SOC 2 Type II evidence]
+
+  - id: egress-blocks-ssrf
+    text: The egress proxy prevents SSRF to internal services
+    defense: ssrf-egress

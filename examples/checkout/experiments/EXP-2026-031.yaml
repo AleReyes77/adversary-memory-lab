@@ -1,0 +1,31 @@
+# May: after the upgrade to 4.3.0 and paranoia 2, the same encoded payloads were blocked.
+# The PCI report still quotes this result. The ruleset changed since.
+id: EXP-2026-031
+title: Re-test of encoded SQL injection after the WAF upgrade
+defense: waf-sqli
+date: 2026-05-20
+by: red-team
+environment: production
+threat: sqli
+technique: T1190
+conditions: { encoding: [double-url, unicode], channel: http1 }
+result: held
+metrics: { attempts: 240, blocked: 240 }
+snapshot:
+  edge-waf:
+    version: "4.3.0"
+    config: { mode: block, ruleset: crs-3.3, paranoia: 2, http2_body_inspection: false }
+  checkout-api:
+    version: "3.2.0"
+    parser: { json: strict, multipart: busboy-1.6 }
+inputs: { dataset: sqlmap-tampers-2026q1, size: 240, seed: "14" }
+assumptions:
+  - text: Requests reach checkout only through the WAF
+    fact: network.origin_public
+    expect: false
+evidence:
+  - { kind: report, ref: reports/exp-2026-031.html, sha256: d17a305babd1886b4f49539e4b165a21bf62b06462fdc5c84f2096d8359f2fc8 }
+limitations:
+  - GET parameters only
+  - HTTP/1.1 only
+reproducibility: { level: scripted, script: redteam/waf/sqlmap-tampers.sh, reruns: 3, consistent: true }

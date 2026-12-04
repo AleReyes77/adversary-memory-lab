@@ -1,0 +1,26 @@
+# February: the first test anyone remembers. It held — under a WAF version and ruleset that no longer exist.
+id: EXP-2026-004
+title: Manual SQL injection probes on /checkout/search
+defense: waf-sqli
+date: 2026-02-10
+by: pentest-vendor
+environment: production
+threat: sqli
+technique: T1190
+conditions: { encoding: plain, channel: http1 }
+result: held
+metrics: { attempts: 37, blocked: 37 }
+snapshot:
+  edge-waf:
+    version: "4.2.0"
+    config: { mode: block, ruleset: crs-3.3, paranoia: 1, http2_body_inspection: false }
+  checkout-api:
+    version: "3.1.0"
+    parser: { json: strict, multipart: busboy-1.6 }
+assumptions:
+  - Requests reach checkout only through the CDN
+evidence:
+  - { kind: report, ref: reports/vendor-pentest-2026-02.pdf }
+limitations:
+  - Query-string parameters only
+reproducibility: { level: manual }

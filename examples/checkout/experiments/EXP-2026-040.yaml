@@ -1,0 +1,28 @@
+# June: distributed slow stuffing was contained — but the test assumed the gateway saw real client IPs.
+# Since the load balancer migration it trusts X-Forwarded-For from anyone.
+id: EXP-2026-040
+title: Slow distributed credential stuffing
+defense: login-ratelimit
+date: 2026-06-15
+by: red-team
+environment: production
+threat: credential-stuffing
+technique: T1110.004
+conditions: { velocity: slow, ip_spread: distributed }
+result: held
+metrics: { attempts: 5000, accounts_compromised: 0, sources: 250 }
+snapshot:
+  auth-gateway:
+    version: "2.7.1"
+    config: { rate_limit: 10, lockout: 5, trust_proxy: cdn-only }
+inputs: { dataset: synthetic-combo-list-A, size: 5000 }
+assumptions:
+  - text: The gateway sees the real client IP (X-Forwarded-For trusted only from the CDN)
+    fact: auth-gateway.config.trust_proxy
+    expect: cdn-only
+evidence:
+  - { kind: report, ref: reports/exp-2026-040.html, sha256: 4e927b22dd9b65225f0bfe22e935ea6c5ddf868ae734dc36b8e556ae641bb7f0 }
+limitations:
+  - Synthetic accounts only
+  - 250 source addresses, all IPv4
+reproducibility: { level: scripted, script: redteam/auth/stuffing.py, reruns: 2, consistent: true }
