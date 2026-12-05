@@ -28,7 +28,7 @@ header .meta{color:var(--muted);font-size:13px}
 .hero{display:grid;grid-template-columns:auto auto 1fr;gap:28px;align-items:center;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:26px 30px}
 .gauge{--v:0;--c:var(--accent);width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),#18202a 0)}
 .gauge>div{width:104px;height:104px;border-radius:50%;background:var(--panel);display:grid;place-items:center;text-align:center}
-.gauge b{font:700 30px/1 ui-monospace,Consolas,monospace}.gauge span{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-top:5px;max-width:92px}
+.gauge b{font:700 30px/1 ui-monospace,Consolas,monospace}.gauge span{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin:5px auto 0;max-width:92px}
 .headline{font-size:18px;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);background:#090d12}
@@ -100,7 +100,8 @@ details.f .loc{color:var(--muted);font:12px ui-monospace,Consolas,monospace}
 .accepted{opacity:.55}
 .warn{color:var(--amber);font-size:13.5px}
 footer{margin-top:56px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px}
-@media (max-width:760px){.hero{grid-template-columns:1fr 1fr;padding:22px 20px;gap:20px}.hero>div:last-child{grid-column:1/-1}.gauge{width:116px;height:116px;margin:0 auto}.gauge>div{width:92px;height:92px}.gauge b{font-size:26px}.gauge span{font-size:9px}table.exp td.why{min-width:220px}.exp-wrap{overflow-x:auto}}
+@media (max-width:760px){.hero{grid-template-columns:1fr 1fr;padding:22px 20px;gap:20px}.hero>div:last-child{grid-column:1/-1}.gauge{width:116px;height:116px;margin:0 auto}.gauge>div{width:92px;height:92px}.gauge b{font-size:26px}.gauge span{font-size:8.5px;letter-spacing:.03em;max-width:74px;margin:4px auto 0}table.exp td.why{min-width:220px}.exp-wrap{overflow-x:auto}}
+@media (max-width:380px){main{padding:28px 14px 48px}.hero{padding:18px 14px;gap:14px}}
 @media print{body{background:#fff;color:#111}.card,.defense,ol.next li,.hero,details.f{background:#fff;border-color:#ccc}}
 `;
 

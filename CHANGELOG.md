@@ -3,6 +3,13 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and
 the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- HTML report on phones: the gauge labels ("MEMORIA VIGENTE" in Spanish) wrap inside the ring instead of
+  spilling outside it, and very narrow screens (≤ 380 px) get tighter margins.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
