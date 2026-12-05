@@ -49,6 +49,13 @@ describe('renderers', () => {
     assert.ok(html.includes('Mapa de condiciones'));
   });
 
+  it('HTML gauge labels wrap inside the ring on narrow screens', () => {
+    // "MEMORIA VIGENTE" fits a 92px box on one line but not the circle at that height: the label must wrap.
+    const html = toHtml(report('es'));
+    assert.match(html, /@media \(max-width:760px\)\{[^\n]*\.gauge span\{[^}]*max-width:74px/);
+    assert.match(html, /@media \(max-width:380px\)\{main\{padding:28px 14px 48px\}/);
+  });
+
   it('Markdown escapes links, tables and HTML', () => {
     const md = toMarkdown(report());
     assert.ok(!md.includes('[link](http'));
